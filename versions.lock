@@ -34,13 +34,13 @@ com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava (1 c
 
 com.google.j2objc:j2objc-annotations:3.1 (1 constraints: b809f1a0)
 
-com.palantir.conjure.java:conjure-lib:8.103.0 (2 constraints: ec21b39a)
+com.palantir.conjure.java:conjure-lib:8.103.0 (2 constraints: ef21bc9a)
 
 com.palantir.conjure.java.api:errors:2.83.0 (1 constraints: 2510afa9)
 
-com.palantir.conjure.java.runtime:conjure-java-jackson-optimizations:8.51.0 (1 constraints: 841cc7a4)
+com.palantir.conjure.java.runtime:conjure-java-jackson-optimizations:8.52.0 (1 constraints: 851ccaa4)
 
-com.palantir.conjure.java.runtime:conjure-java-jackson-serialization:8.51.0 (1 constraints: 4005663b)
+com.palantir.conjure.java.runtime:conjure-java-jackson-serialization:8.52.0 (1 constraints: 4105693b)
 
 com.palantir.goethe:goethe:0.32.0 (1 constraints: 3705313b)
 
