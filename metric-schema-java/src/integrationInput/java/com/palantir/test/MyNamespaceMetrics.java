@@ -7,7 +7,6 @@ import com.palantir.logsafe.Preconditions;
 import com.palantir.logsafe.Safe;
 import com.palantir.tritium.metrics.registry.MetricName;
 import com.palantir.tritium.metrics.registry.TaggedMetricRegistry;
-import java.util.Objects;
 
 /** General web server metrics. */
 public final class MyNamespaceMetrics {
@@ -15,8 +14,7 @@ public final class MyNamespaceMetrics {
 
     private static final String LIBRARY_NAME = "witchcraft";
 
-    private static final String LIBRARY_VERSION =
-            Objects.requireNonNullElse(MyNamespaceMetrics.class.getPackage().getImplementationVersion(), "unknown");
+    private static final String LIBRARY_VERSION = MonitorsMetricsVersion.version();
 
     private static final MetricName workerUtilizationMetricName = MetricName.builderWithExpectedTags(3)
             .safeName("com.palantir.very.long.namespace.worker.utilization")
