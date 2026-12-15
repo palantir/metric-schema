@@ -8,7 +8,6 @@ import com.palantir.logsafe.Preconditions;
 import com.palantir.logsafe.Safe;
 import com.palantir.tritium.metrics.registry.MetricName;
 import com.palantir.tritium.metrics.registry.TaggedMetricRegistry;
-import java.util.Objects;
 
 /** Tests that reserved words are escaped. */
 public final class ReservedConflictMetrics {
@@ -16,8 +15,7 @@ public final class ReservedConflictMetrics {
 
     private static final String LIBRARY_NAME = "witchcraft";
 
-    private static final String LIBRARY_VERSION = Objects.requireNonNullElse(
-            ReservedConflictMetrics.class.getPackage().getImplementationVersion(), "unknown");
+    private static final String LIBRARY_VERSION = MonitorsMetricsVersion.version();
 
     private static final MetricName floatMetricName = MetricName.builderWithExpectedTags(3)
             .safeName("reserved.conflict.float")

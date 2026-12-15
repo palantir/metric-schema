@@ -10,7 +10,6 @@ import com.palantir.logsafe.Preconditions;
 import com.palantir.logsafe.Safe;
 import com.palantir.tritium.metrics.registry.MetricName;
 import com.palantir.tritium.metrics.registry.TaggedMetricRegistry;
-import java.util.Objects;
 
 /** General web server metrics. */
 public final class NamespaceTagsMetrics {
@@ -18,8 +17,7 @@ public final class NamespaceTagsMetrics {
 
     private static final String LIBRARY_NAME = "witchcraft";
 
-    private static final String LIBRARY_VERSION =
-            Objects.requireNonNullElse(NamespaceTagsMetrics.class.getPackage().getImplementationVersion(), "unknown");
+    private static final String LIBRARY_VERSION = MonitorsMetricsVersion.version();
 
     private final TaggedMetricRegistry registry;
 

@@ -17,12 +17,18 @@
 package com.palantir.metric.schema;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.palantir.goethe.Goethe;
 import com.palantir.metric.schema.model.ImplementationVisibility;
+import com.squareup.javapoet.ClassName;
+import com.squareup.javapoet.JavaFile;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.BinaryOperator;
 
 public final class JavaGenerator {
     // TODO(forozco): consider splitting this out into an API package
@@ -38,18 +44,42 @@ public final class JavaGenerator {
 
     @CanIgnoreReturnValue
     public static List<Path> generate(JavaGeneratorArgs args) {
-        return SchemaParser.get().parseFile(args.input()).stream()
+        List<MetricSchema> schemas = SchemaParser.get().parseFile(args.input());
+        Map<String, ClassName> versionClasses = versionClasses(args, schemas);
+        ImmutableList.Builder<Path> files = ImmutableList.builder();
+        for (MetricSchema schema : schemas) {
+            String packageName = getPackage(args, schema);
+            schema.getNamespaces().forEach((namespace, metrics) -> {
+                JavaFile utility = UtilityGenerator.generateUtilityClass(
+                        namespace,
+                        metrics,
+                        args.libraryName(),
+                        versionClasses.get(packageName),
+                        packageName,
+                        getVisibility(schema));
+                files.add(Goethe.formatAndEmit(utility, args.output()));
+            });
+        }
+        if (args.libraryName().isPresent()) {
+            for (ClassName versionClass : versionClasses.values()) {
+                VersionGenerator.generate(versionClass, args.libraryVersion())
+                        .forEach(file -> files.add(Goethe.formatAndEmit(file, args.output())));
+            }
+        }
+        return files.build();
+    }
+
+    private static Map<String, ClassName> versionClasses(JavaGeneratorArgs args, List<MetricSchema> schemas) {
+        // Use the first utility name in each package so independent libraries sharing a package get distinct helpers.
+        return schemas.stream()
                 .flatMap(schema -> schema.getNamespaces().entrySet().stream().map(entry -> {
-                    return UtilityGenerator.generateUtilityClass(
-                            entry.getKey(),
-                            entry.getValue(),
-                            args.libraryName(),
-                            args.libraryVersion(),
-                            getPackage(args, schema),
-                            getVisibility(schema));
+                    String name = entry.getValue().getShortName().orElseGet(entry::getKey);
+                    return ClassName.get(getPackage(args, schema), UtilityGenerator.className(name) + "Version");
                 }))
-                .map(javaFile -> Goethe.formatAndEmit(javaFile, args.output()))
-                .collect(ImmutableList.toImmutableList());
+                .collect(ImmutableMap.toImmutableMap(
+                        ClassName::packageName,
+                        name -> name,
+                        BinaryOperator.minBy(Comparator.comparing(ClassName::simpleName))));
     }
 
     private static String getPackage(JavaGeneratorArgs args, MetricSchema schema) {
