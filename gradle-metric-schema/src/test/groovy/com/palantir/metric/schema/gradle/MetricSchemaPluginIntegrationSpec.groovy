@@ -130,6 +130,43 @@ class MetricSchemaPluginIntegrationSpec extends IntegrationSpec {
         fileExists("build/generated/sources/metricSchema/java/main/com/palantir/test/ServerMetrics.java")
     }
 
+    def 'switching to a dirty version only changes one source per metrics package'() {
+        given:
+        file('src/main/metrics/server.yml') << METRICS
+        file('src/main/metrics/client.yml') << METRICS_NO_TAGS.replace('server:', 'client:')
+        file('src/main/metrics/other.yml') << """
+        options:
+          javaPackage: com.palantir.other
+        """.stripIndent() + METRICS_NO_TAGS.replace('server:', 'other:')
+
+        runTasksSuccessfully('classes', '-Pversion=1.0.0')
+        def release = generatedSources()
+
+        when:
+        runTasksSuccessfully('classes', '-Pversion=1.0.0.dirty')
+        def dirty = generatedSources()
+
+        then:
+        dirty.keySet() == release.keySet()
+        dirty.findAll { path, source -> source != release[path] }.keySet() == [
+                'com/palantir/test/ClientMetricsVersionValue.java',
+                'com/palantir/other/OtherMetricsVersionValue.java'
+        ] as Set
+
+        when:
+        def result = runTasksSuccessfully('generateMetrics', '-Pversion=1.0.1.dirty')
+
+        then:
+        result.wasUpToDate(':generateMetrics')
+    }
+
+    private Map<String, String> generatedSources() {
+        File root = file('build/generated/sources/metricSchema/java/main')
+        FileUtils.listFiles(root, ['java'] as String[], true).collectEntries { source ->
+            [(root.relativePath(source)): source.text]
+        }
+    }
+
     def 'build cache works'() {
         when:
         buildCacheEnabled = true
