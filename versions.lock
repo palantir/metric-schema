@@ -42,9 +42,9 @@ com.palantir.conjure.java.runtime:conjure-java-jackson-optimizations:8.54.0 (1 c
 
 com.palantir.conjure.java.runtime:conjure-java-jackson-serialization:8.54.0 (1 constraints: 43056f3b)
 
-com.palantir.goethe:goethe:0.32.0 (1 constraints: 3705313b)
+com.palantir.goethe:goethe:0.33.0 (1 constraints: 3805343b)
 
-com.palantir.javapoet:javapoet:0.23.0 (1 constraints: f50b63f7)
+com.palantir.javapoet:javapoet:0.24.0 (1 constraints: f60b66f7)
 
 com.palantir.ri:resource-identifier:2.27.0 (1 constraints: 2310a3a9)
 
