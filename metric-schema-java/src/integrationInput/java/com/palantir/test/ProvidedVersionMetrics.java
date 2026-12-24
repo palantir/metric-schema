@@ -11,7 +11,7 @@ public final class ProvidedVersionMetrics {
 
     private static final String LIBRARY_NAME = "specific_libraryVersion";
 
-    private static final String LIBRARY_VERSION = "1.0.0";
+    private static final String LIBRARY_VERSION = ProvidedVersionMetricsVersion.version();
 
     private static final MetricName utilizationMetricName = MetricName.builderWithExpectedTags(3)
             .safeName("provided.version.utilization")
