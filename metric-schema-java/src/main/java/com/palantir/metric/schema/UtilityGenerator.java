@@ -39,7 +39,6 @@ import com.squareup.javapoet.TypeSpec;
 import com.squareup.javapoet.WildcardTypeName;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.lang.model.element.Modifier;
@@ -50,7 +49,7 @@ final class UtilityGenerator {
             String namespace,
             MetricNamespace metrics,
             Optional<String> libraryName,
-            Optional<String> libraryVersion,
+            ClassName versionClass,
             String packageName,
             ImplementationVisibility visibility) {
         String name = metrics.getShortName().orElse(namespace);
@@ -83,15 +82,7 @@ final class UtilityGenerator {
                             Modifier.PRIVATE,
                             Modifier.STATIC,
                             Modifier.FINAL)
-                    .initializer(libraryVersion
-                            // When a libraryVersion value is provided, use the string constant:
-                            .map(version -> CodeBlock.of("$S", version))
-                            // Otherwise fall back to package.getImplementationVersion()
-                            .orElseGet(() -> CodeBlock.of(
-                                    "$T.requireNonNullElse($T.class.getPackage().getImplementationVersion(), $S)",
-                                    Objects.class,
-                                    className,
-                                    "unknown")))
+                    .initializer("$T.version()", versionClass)
                     .build());
         }
 
@@ -376,7 +367,7 @@ final class UtilityGenerator {
                 .build());
     }
 
-    private static String className(String namespace) {
+    static String className(String namespace) {
         return Custodian.anyToUpperCamel(namespace) + "Metrics";
     }
 

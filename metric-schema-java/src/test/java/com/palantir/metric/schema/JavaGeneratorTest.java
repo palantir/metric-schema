@@ -28,6 +28,7 @@ import com.palantir.logsafe.SafeArg;
 import com.palantir.logsafe.exceptions.SafeUncheckedIoException;
 import com.palantir.metric.schema.lang.MetricSchemaCompiler;
 import com.palantir.test.MonitorsMetrics;
+import com.palantir.test.ProvidedVersionMetrics;
 import com.palantir.tritium.metrics.registry.DefaultTaggedMetricRegistry;
 import com.palantir.tritium.metrics.registry.MetricName;
 import java.io.IOException;
@@ -80,6 +81,40 @@ public class JavaGeneratorTest {
                 .map(Path::toString)
                 .forEach(relativePath ->
                         assertThatFilesAreTheSame(outputDir.resolve(relativePath), REFERENCE_FILES_FOLDER));
+    }
+
+    @Test
+    void versionChangeOnlyAffectsOneSourceInThePackage() throws IOException {
+        Path input = compileAndEmit(listFiles(Paths.get("src/test/resources")));
+        Path release = outputDir.resolve("release");
+        Path snapshot = outputDir.resolve("snapshot");
+        JavaGenerator.generate(JavaGeneratorArgs.builder()
+                .input(input)
+                .output(release)
+                .defaultPackageName("com.palantir.test")
+                .libraryName("witchcraft")
+                .libraryVersion("1.0.0")
+                .build());
+        List<Path> files = JavaGenerator.generate(JavaGeneratorArgs.builder()
+                .input(input)
+                .output(snapshot)
+                .defaultPackageName("com.palantir.test")
+                .libraryName("witchcraft")
+                .build());
+
+        ImmutableList.Builder<Path> changed = ImmutableList.builder();
+        for (Path file : files) {
+            if (Files.mismatch(file, release.resolve(snapshot.relativize(file))) != -1) {
+                changed.add(file.getFileName());
+            }
+        }
+        assertThat(changed.build()).hasSize(1);
+    }
+
+    @Test
+    void libraryVersionTags() {
+        assertThat(ProvidedVersionMetrics.utilizationMetricName().safeTags()).containsEntry("libraryVersion", "1.0.0");
+        assertThat(MonitorsMetrics.moreMetricName("value").safeTags()).containsEntry("libraryVersion", "unknown");
     }
 
     @Test

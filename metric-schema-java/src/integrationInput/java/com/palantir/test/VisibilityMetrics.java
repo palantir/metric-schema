@@ -7,7 +7,6 @@ import com.palantir.logsafe.Preconditions;
 import com.palantir.logsafe.Safe;
 import com.palantir.tritium.metrics.registry.MetricName;
 import com.palantir.tritium.metrics.registry.TaggedMetricRegistry;
-import java.util.Objects;
 
 /** Tests we respect javaVisibility */
 final class VisibilityMetrics {
@@ -15,8 +14,7 @@ final class VisibilityMetrics {
 
     private static final String LIBRARY_NAME = "witchcraft";
 
-    private static final String LIBRARY_VERSION =
-            Objects.requireNonNullElse(VisibilityMetrics.class.getPackage().getImplementationVersion(), "unknown");
+    private static final String LIBRARY_VERSION = MonitorsMetricsVersion.version();
 
     private static final MetricName testMetricName = MetricName.builderWithExpectedTags(3)
             .safeName("visibility.test")
